@@ -3,60 +3,44 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>ちびっこミニゲームランド</title>
+  <title>S-GAME | ちびっこげーむらんど</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Kosugi+Maru&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="home.css">
+  <link rel="stylesheet" href="workshop/style.css">
 </head>
 <body>
 
   <header class="site-header">
-    <h1 class="site-title">ちびっこミニゲームランド</h1>
-    <p class="site-desc">小さな子どもでも遊べる、かんたんでかわいい無料ゲーム集</p>
+    <p class="site-brand">S-GAME</p>
+    <h1 class="site-title">ちびっこげーむらんど</h1>
   </header>
 
-  <!-- ============================================================
-       ページ全体レイアウト（メインコンテンツ + サイドバー）
-       将来、広告枠やサイドバーの中身を増やす場合は .sidebar 内に
-       .sidebar-widget を追加するだけで拡張できる構造にしています。
-       ============================================================ -->
-  <div class="page-layout">
-
-    <main class="main-content">
+  <main class="main-content">
 
       <!-- ── 3〜5さい向け ── -->
       <section class="category-section" id="cat-age-3-5" aria-labelledby="cat-age-3-5-heading">
         <h2 class="category-heading" id="cat-age-3-5-heading">
-          <span class="category-heading-icon">🧸</span>3〜5さい向け
+          3〜5さい向け
         </h2>
-        <p class="category-desc">はじめてでも直感的にあそべるゲームだよ</p>
         <div class="games-grid">
 
           <!-- どうぶつ3択クイズ -->
-          <a class="game-card" href="games/animal-quiz/index.html">
-            <span class="game-card-emoji">🐾</span>
-            <span class="game-card-tag">クイズ ・ 3〜6さい</span>
-            <span class="game-card-title">どうぶつ3択クイズ</span>
-            <p class="game-card-desc">どうぶつのなまえをあてよう！<br>たのしい3たくクイズだよ🎉</p>
-            <span class="game-card-btn">あそぶ ▶</span>
+          <a class="game-door door-forest" href="games/animal-quiz/index.html">
+            <span class="door-panel"><img src="assets/images/stage-doors/animal-quiz.webp" alt="" width="312" height="312" decoding="async"></span>
+            <span class="door-name">どうぶつ3択クイズ</span>
           </a>
 
           <!-- もぐらたたき -->
-          <a class="game-card" href="games/mogura-tataki/index.html">
-            <span class="game-card-emoji">🔨</span>
-            <span class="game-card-tag">アクション ・ 3〜6さい</span>
-            <span class="game-card-title">もぐらたたき</span>
-            <p class="game-card-desc">でてきたもぐらをたたこう！<br>30びょうでなんびきたたけるかな？🐾</p>
-            <span class="game-card-btn">あそぶ ▶</span>
+          <a class="game-door door-meadow" href="games/mogura-tataki/index.html">
+            <span class="door-panel"><img src="assets/images/stage-doors/mogura-tataki.webp" alt="" width="312" height="312" decoding="async"></span>
+            <span class="door-name">もぐらたたき</span>
           </a>
 
           <!-- 惑星タッチ -->
-          <a class="game-card" href="games/planet-touch/index.html">
-            <span class="game-card-emoji">🪐</span>
-            <span class="game-card-tag">アクション ・ 4〜8さい</span>
-            <span class="game-card-title">惑星タッチ</span>
-            <p class="game-card-desc">惑星をタップして点数を集めよう！<br>遊びながら惑星の名前も覚えられるよ！</p>
-            <span class="game-card-btn">あそぶ ▶</span>
+          <a class="game-door door-cosmos" href="games/planet-touch/index.html">
+            <span class="door-panel"><img src="assets/images/stage-doors/planet-touch.webp" alt="" width="312" height="312" decoding="async"></span>
+            <span class="door-name">惑星タッチ</span>
           </a>
 
         </div>
@@ -65,18 +49,14 @@
       <!-- ── 4〜6さい向け ── -->
       <section class="category-section" id="cat-age-4-6" aria-labelledby="cat-age-4-6-heading">
         <h2 class="category-heading" id="cat-age-4-6-heading">
-          <span class="category-heading-icon">🧠</span>4〜6さい向け
+          4〜6さい向け
         </h2>
-        <p class="category-desc">きおく力・はんだん力・さがす力をつかうゲームだよ</p>
         <div class="games-grid">
 
           <!-- 国旗神経衰弱 -->
-          <a class="game-card" href="games/kokki-memory/index.html">
-            <span class="game-card-emoji">🌍</span>
-            <span class="game-card-tag">きおく ・ 6〜10さい</span>
-            <span class="game-card-title">国旗神経衰弱</span>
-            <p class="game-card-desc">せかいの国旗をおぼえよう！<br>おなじ国旗をみつけてね🏳️</p>
-            <span class="game-card-btn">あそぶ ▶</span>
+          <a class="game-door door-atlas" href="games/kokki-memory/index.html">
+            <span class="door-panel"><img src="assets/images/stage-doors/kokki-memory.webp" alt="" width="312" height="312" decoding="async" loading="lazy"></span>
+            <span class="door-name">国旗神経衰弱</span>
           </a>
 
         </div>
@@ -85,45 +65,32 @@
       <!-- ── 6〜8さい向け ── -->
       <section class="category-section" id="cat-age-6-8" aria-labelledby="cat-age-6-8-heading">
         <h2 class="category-heading" id="cat-age-6-8-heading">
-          <span class="category-heading-icon">📚</span>6〜8さい向け
+          6〜8さい向け
         </h2>
-        <p class="category-desc">がくしゅう要素の強いゲームだよ</p>
         <div class="games-grid">
 
           <!-- 漢字クイズ -->
-          <a class="game-card" href="games/kanji-grade1/index.html">
-            <span class="game-card-emoji">✏️</span>
-            <span class="game-card-tag">クイズ ・ 6〜8さい</span>
-            <span class="game-card-title">小学1年生 漢字クイズ</span>
-            <p class="game-card-desc">かんじのよみかたをあてよう！<br>🦊キツネとぼうけんにでかけよう！</p>
-            <span class="game-card-btn">あそぶ ▶</span>
+          <a class="game-door door-spring" href="games/kanji-grade1/index.html">
+            <span class="door-panel"><img src="assets/images/stage-doors/kanji-grade1.webp" alt="" width="312" height="312" decoding="async" loading="lazy"></span>
+            <span class="door-name">小学1年生 漢字クイズ</span>
           </a>
 
           <!-- 小学2年生 漢字クイズ -->
-          <a class="game-card" href="games/kanji-grade2/index.html">
-            <span class="game-card-emoji">✏️</span>
-            <span class="game-card-tag">クイズ ・ 7〜9さい</span>
-            <span class="game-card-title">小学2年生 漢字クイズ</span>
-            <p class="game-card-desc">かんじのよみかたをあてよう！<br>🦊キツネとぼうけんにでかけよう！</p>
-            <span class="game-card-btn">あそぶ ▶</span>
+          <a class="game-door door-dusk" href="games/kanji-grade2/index.html">
+            <span class="door-panel"><img src="assets/images/stage-doors/kanji-grade2.webp" alt="" width="312" height="312" decoding="async" loading="lazy"></span>
+            <span class="door-name">小学2年生 漢字クイズ</span>
           </a>
 
           <!-- English Picture Quiz -->
-          <a class="game-card" href="games/english-picture-quiz/index.html">
-            <span class="game-card-emoji">🐶</span>
-            <span class="game-card-tag">クイズ ・ 4〜7さい</span>
-            <span class="game-card-title">English Picture Quiz</span>
-            <p class="game-card-desc">えいごの3たくクイズにちょうせん！<br>カードをあつめよう✨</p>
-            <span class="game-card-btn">あそぶ ▶</span>
+          <a class="game-door door-cottage" href="games/english-picture-quiz/index.html">
+            <span class="door-panel"><img src="assets/images/stage-doors/english-picture-quiz.webp" alt="" width="312" height="312" decoding="async" loading="lazy"></span>
+            <span class="door-name">English Picture Quiz</span>
           </a>
 
           <!-- サイトワード フラッシュカード -->
-          <a class="game-card" href="games/sight-word-flashcards/index.html">
-            <span class="game-card-emoji">🗂️</span>
-            <span class="game-card-tag">がくしゅう ・ 4〜7さい</span>
-            <span class="game-card-title">サイトワード フラッシュカード</span>
-            <p class="game-card-desc">えいごのカードがつぎつぎでてくるよ！<br>みて・きいておぼえよう👀🔊</p>
-            <span class="game-card-btn">あそぶ ▶</span>
+          <a class="game-door door-library" href="games/sight-word-flashcards/index.html">
+            <span class="door-panel"><img src="assets/images/stage-doors/sight-word-flashcards.webp" alt="" width="312" height="312" decoding="async" loading="lazy"></span>
+            <span class="door-name">サイトワード フラッシュカード</span>
           </a>
 
         </div>
@@ -132,86 +99,50 @@
       <!-- ── ポケモンシリーズ（年齢別とは別枠） ── -->
       <section class="category-section pokemon-section" id="cat-pokemon" aria-labelledby="cat-pokemon-heading">
         <h2 class="category-heading pokemon-heading" id="cat-pokemon-heading">
-          <span class="category-heading-icon">⚡</span>ポケモンシリーズ
+          ポケモンシリーズ
         </h2>
-        <p class="category-desc">カントー・ジョウトのポケモンたちと あそぼう！</p>
         <div class="games-grid">
 
           <!-- ポケモンクイズ -->
-          <a class="game-card" href="games/pokemon-quiz/index.html">
-            <span class="game-card-emoji">⚡</span>
-            <span class="game-card-tag">クイズ ・ 4〜8さい</span>
-            <span class="game-card-title">ポケモンクイズ</span>
-            <p class="game-card-desc">ポケモンのなまえをあてよう！<br>10ひきのポケモンがでてくるよ⚡</p>
-            <span class="game-card-btn">あそぶ ▶</span>
+          <a class="game-door door-storm" href="games/pokemon-quiz/index.html">
+            <span class="door-panel"><img src="assets/images/stage-doors/pokemon-quiz.webp" alt="" width="312" height="312" decoding="async" loading="lazy"></span>
+            <span class="door-name">ポケモンクイズ</span>
           </a>
 
           <!-- ポケモン記憶ゲーム -->
-          <a class="game-card" href="games/pokemon-memory/index.html">
-            <span class="game-card-emoji">🧠</span>
-            <span class="game-card-tag">きおく ・ 5〜9さい</span>
-            <span class="game-card-title">ポケモン記憶ゲーム</span>
-            <p class="game-card-desc">ならんだポケモンの じゅんばんを おぼえよう！<br>レベルアップで もっとむずかしく🔥</p>
-            <span class="game-card-btn">あそぶ ▶</span>
+          <a class="game-door door-crystal" href="games/pokemon-memory/index.html">
+            <span class="door-panel"><img src="assets/images/stage-doors/pokemon-memory.webp" alt="" width="312" height="312" decoding="async" loading="lazy"></span>
+            <span class="door-name">ポケモン記憶ゲーム</span>
           </a>
 
           <!-- ポケモンを探せ！都道府県クイズ -->
-          <a class="game-card" href="games/pokemon-pref-quiz/index.html">
-            <span class="game-card-emoji">🗾</span>
-            <span class="game-card-tag">クイズ ・ 6〜10さい</span>
-            <span class="game-card-title">ポケモンを探せ！ 都道府県クイズ</span>
-            <p class="game-card-desc">ポケモンが あらわれた とどうふけんを ちずでさがそう！<br>まずは関東7都県にちょうせん🗾</p>
-            <span class="game-card-btn">あそぶ ▶</span>
+          <a class="game-door door-trail" href="games/pokemon-pref-quiz/index.html">
+            <span class="door-panel"><img src="assets/images/stage-doors/pokemon-pref-quiz.webp" alt="" width="312" height="312" decoding="async" loading="lazy"></span>
+            <span class="door-name">ポケモンを探せ！ 都道府県クイズ</span>
           </a>
 
           <!-- ポケモン将棋レッスン -->
-          <a class="game-card" href="games/pokemon-shogi/index.html">
-            <span class="game-card-emoji">♟️</span>
-            <span class="game-card-tag">がくしゅう ・ 6〜10さい</span>
-            <span class="game-card-title">ポケモン将棋レッスン</span>
-            <p class="game-card-desc">こまの うごかしかたを 1つずつ おぼえよう！<br>さいごは やさしいCPUと ミニ対戦⚔️</p>
-            <span class="game-card-btn">あそぶ ▶</span>
+          <a class="game-door door-tatami" href="games/pokemon-shogi/index.html">
+            <span class="door-panel"><img src="assets/images/stage-doors/pokemon-shogi.webp" alt="" width="312" height="312" decoding="async" loading="lazy"></span>
+            <span class="door-name">ポケモン将棋レッスン</span>
+          </a>
+
+          <!-- ポケモンタウンをそだてよう -->
+          <a class="game-door door-town" href="games/pokemon-town/index.html">
+            <span class="door-panel"><img src="assets/images/stage-doors/pokemon-town.webp" alt="" width="312" height="312" decoding="async" loading="lazy"></span>
+            <span class="door-name">ポケモンタウンを そだてよう</span>
+          </a>
+
+          <!-- 全国ポケモン図鑑 -->
+          <a class="game-door door-guide" href="pokedex/index.html">
+            <span class="door-panel"><img src="assets/images/stage-doors/pokedex.webp" alt="" width="312" height="312" decoding="async" loading="lazy"></span>
+            <span class="door-name">全国ポケモン図鑑</span>
           </a>
 
         </div>
       </section>
 
-    </main>
-
-    <!-- ============================================================
-         サイドバー（PC：右側固定 / スマホ：メインの下に回る）
-         今回は本格的な広告は入れず、将来追加しやすい枠だけ用意。
-         ============================================================ -->
-    <aside class="sidebar" aria-label="サイドバー">
-
-      <div class="sidebar-widget">
-        <h3 class="sidebar-widget-title">✨ おすすめゲーム</h3>
-        <ul class="sidebar-list">
-          <li><a href="games/pokemon-memory/index.html">🧠 ポケモン記憶ゲーム</a></li>
-          <li><a href="games/animal-quiz/index.html">🐾 どうぶつ3択クイズ</a></li>
-        </ul>
-      </div>
-
-      <div class="sidebar-widget">
-        <h3 class="sidebar-widget-title">🆕 新着ゲーム</h3>
-        <ul class="sidebar-list">
-          <li><a href="games/pokemon-quiz/index.html">⚡ ポケモンクイズ（ジョウト追加！）</a></li>
-          <li><a href="games/planet-touch/index.html">🪐 惑星タッチ</a></li>
-        </ul>
-      </div>
-
-      <div class="sidebar-widget">
-        <h3 class="sidebar-widget-title">❓ あそびかた</h3>
-        <p class="sidebar-text">すきなゲームの カードを タップ（クリック）すると あそべるよ。おうちのひとと いっしょに たのしんでね😊</p>
-      </div>
-
-      <div class="sidebar-widget sidebar-ad-slot" aria-hidden="true">
-        <p class="sidebar-ad-label">広告スペース<br>（じゅんびちゅう）</p>
-      </div>
-
-    </aside>
-
-  </div>
+  </main>
 
   <footer class="site-footer">
     <nav class="footer-links" aria-label="サイト情報リンク">
@@ -220,9 +151,29 @@
       <a href="terms.html">利用規約</a>
       <a href="contact.html">お問い合わせ</a>
     </nav>
-    <p>© ちびっこミニゲームランド</p>
+    <p>© S-GAME</p>
   </footer>
 
-  <script src="script.js"></script>
+  <div class="workshop-entry">
+    <button id="workshop-open" type="button" aria-haspopup="dialog">🔒 Workshop</button>
+  </div>
+  <dialog id="workshop-pin" aria-labelledby="workshop-pin-title">
+    <form id="workshop-pin-form">
+      <h2 id="workshop-pin-title">Workshop</h2>
+      <label id="workshop-current-label" for="workshop-current">4桁のPIN</label>
+      <input id="workshop-current" type="password" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" autocomplete="off" required autofocus>
+      <div id="workshop-change-fields" hidden>
+        <label id="workshop-new-label" for="workshop-new">新しい4桁のPIN</label>
+        <input id="workshop-new" type="password" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" autocomplete="new-password" disabled>
+      </div>
+      <p id="workshop-message" role="status"></p>
+      <div class="workshop-actions">
+        <button id="workshop-submit" type="submit">開く</button>
+        <button id="workshop-cancel" type="button">キャンセル</button>
+        <button id="workshop-change" type="button" aria-expanded="false" aria-controls="workshop-change-fields">PINを変更</button>
+      </div>
+    </form>
+  </dialog>
+  <script src="workshop/entrance.js"></script>
 </body>
 </html>

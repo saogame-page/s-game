@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f8f5ef">
+  <title>全国ポケモン図鑑 | S-GAME</title>
+  <link rel="stylesheet" href="pokedex.css">
+  <script>
+    window.addEventListener("error", event => {
+      if (event.target.id !== "pokedex-app" && !event.filename?.endsWith("/pokedex.js")) return;
+      document.addEventListener("DOMContentLoaded", () => {
+        document.getElementById("count").textContent = "よみこみエラー";
+        const message = document.getElementById("empty");
+        message.hidden = false;
+        message.textContent = "ずかんをひらけませんでした。pokedex.js が見つからないか、実行できません。";
+        document.querySelector(".results").setAttribute("aria-busy", "false");
+      }, {once: true});
+    }, true);
+  </script>
+  <script id="pokedex-app" defer src="pokedex.js"></script>
+</head>
+<body>
+  <header class="top"><div class="wrap top-inner">
+    <a class="brand" href="../index.html" aria-label="S-GAME ゲームランドにもどる"><span class="mark" aria-hidden="true">✦</span> S-GAME</a>
+    <span class="top-label">ポケモンずかん</span>
+    <nav class="return-links" aria-label="もどる">
+      <a class="secondary" href="../index.html">← ゲームランドにもどる</a>
+      <a class="secondary quiz-return" href="../games/pokemon-quiz/index.html" hidden>← クイズにもどる</a>
+    </nav>
+  </div></header>
+  <main class="wrap">
+    <section class="hero" aria-labelledby="page-title">
+      <div class="hero-copy">
+        <h1 id="page-title"><ruby>全国<rt>ぜんこく</rt></ruby><br>ポケモン<ruby>図鑑<rt>ずかん</rt></ruby></h1>
+        <p>1,025ひきから、おきにいりを さがそう！</p>
+      </div>
+      <div id="hero-art" class="hero-art" aria-hidden="true"></div>
+    </section>
+    <section class="search-panel" aria-label="ポケモンをさがす">
+      <div class="search-row">
+        <label class="search-field" for="query">
+          <span>なまえ・ばんごう</span>
+          <input id="query" type="search" placeholder="ピカチュウ、ぴかちゅう、025" autocomplete="off">
+        </label>
+        <button type="button" id="reset" class="secondary">リセット</button>
+      </div>
+      <details class="filters" id="filters">
+        <summary>しぼりこみ <span id="active-filters"></span></summary>
+        <div class="filter-grid">
+          <label>タイプ<select id="type"><option value="">すべて</option></select></label>
+          <label>せだい<select id="generation"><option value="">すべて</option></select></label>
+          <label>なかまのしゅるい<select id="category"><option value="">すべて</option></select></label>
+          <label>ゲームき<select id="platform"><option value="">すべて</option></select></label>
+          <label>ソフトのならび<select id="sort"><option value="old">ふるい順</option><option value="new">あたらしい順</option><option value="platform">ゲームき順</option></select></label>
+          <label>ソフト<select id="game"><option value="">すべて</option></select></label>
+          <label>であいかた<select id="status" disabled><option value="">であえる・なかまにできる</option></select></label>
+        </div>
+        <p id="game-note" class="hint" hidden>かくにんできたポケモンを表示します。「かくにん中」もえらべます。</p>
+      </details>
+    </section>
+    <section class="results" aria-labelledby="list-title" aria-busy="true">
+      <div class="list-heading"><h2 id="list-title">ポケモンいちらん</h2><p id="count" role="status">よみこみ中…</p></div>
+      <div class="cards" id="cards"></div>
+      <p id="empty" class="empty" hidden></p>
+      <button id="more" class="more" type="button" hidden>もっとみる</button>
+    </section>
+  </main>
+  <footer class="wrap footer"><a href="README.md">データと画像の出典</a></footer>
+  <dialog id="detail" aria-labelledby="detail-title">
+    <div class="dialog-top return-links">
+      <button id="close" type="button" class="secondary" autofocus>いちらんにもどる</button>
+      <a class="secondary" href="../index.html">← ゲームランドにもどる</a>
+      <a class="secondary quiz-return" href="../games/pokemon-quiz/index.html" hidden>← クイズにもどる</a>
+    </div>
+    <div id="detail-body"></div>
+  </dialog>
+</body>
+</html>

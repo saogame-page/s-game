@@ -1,0 +1,14 @@
+.trivia-setting {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 5px 12px;
+  color: #59328c; background: #faf4ff; border: 1px solid #d4b9ef; border-radius: 12px;
+  font-weight: bold; cursor: pointer;
+}
+.trivia-setting input { width: 22px; height: 22px; accent-color: #713bb0; }
+#capture-trivia { width: 100%; padding: 7px 10px; background: #f4eaff; color: #482c65; border-radius: 12px; }
+#trivia-title { font-size: 1rem; margin: 0 0 4px; }
+#trivia-text { font-size: .95rem; line-height: 1.5; }
+#trivia-photo { width: auto; max-width: 100%; height: min(11vh, 86px); margin: 4px auto 0; border-radius: 8px; }
+#trivia-photo:not([hidden]) { display: block; }
+#trivia-speak { margin-top: 4px; }
+#trivia-speech-status { font-size: .8rem; }
+#capture-reveal:has(#capture-trivia:not([hidden])) .capture-poke-visual { max-height: min(29vh, 172px); }

@@ -1,0 +1,3 @@
+# Local derivatives. Only distribute assets with confirmed redistribution rights.
+/images/
+__pycache__/

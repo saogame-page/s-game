@@ -30,7 +30,8 @@ body {
 }
 
 /* ── もどるボタン ── */
-.back-bar { width: 100%; max-width: 680px; margin-bottom: 10px; }
+.back-bar { width: 100%; max-width: 680px; margin-bottom: 10px; display: flex; flex-wrap: wrap; gap: 6px; }
+.back-bar:has(#play-region-return:not([hidden])) { position: sticky; top: 4px; z-index: 21; }
 .back-btn {
   display: inline-flex; align-items: center; gap: 4px;
   padding: 8px 18px; background: rgba(255,255,255,0.88); color: #aaa;
@@ -42,6 +43,11 @@ body {
 }
 .back-btn:hover  { color: #666; transform: translateY(-1px); }
 .back-btn:active { transform: translateY(1px); }
+.back-btn.region-back {
+  min-height: 44px; max-width: 100%; padding-inline: 12px; text-align: left;
+  color: #633599; background: #faf4ff; border-color: #d4b9ef; box-shadow: 0 2px 0 #d4b9ef;
+}
+.back-btn[hidden] { display: none; }
 
 /* ── メインカード ── */
 #app {
@@ -169,7 +175,15 @@ h1 {
   25% { transform: translateX(-3px); }
   75% { transform: translateX(3px); }
 }
-.map-wrap.map-locked .pref-path { cursor: default; pointer-events: none; opacity: 0.7; }
+.map-wrap.map-locked .pref-path { cursor: default; pointer-events: none; }
+.pref-hit { fill: transparent; cursor: pointer; }
+.map-wrap.map-locked .pref-hit { pointer-events: none; }
+.pref-path:focus { outline: none; }
+.pref-path:focus-visible { stroke: #573294; stroke-width: 5; }
+.pref-hit-mark { visibility: hidden; pointer-events: none; }
+.pref-inset { fill: none; stroke: #a99ac8; stroke-width: 2; stroke-dasharray: 7 5; pointer-events: none; }
+.map-credit { font-size: .75rem; margin-top: 6px; text-align: right; }
+.map-credit a { color: #584276; }
 
 /* ── フィードバック ── */
 #feedback {
@@ -181,56 +195,136 @@ h1 {
 
 /* ── GET！ 演出オーバーレイ ── */
 #capture-overlay {
-  display: none;
-  position: absolute;
+  position: fixed;
   inset: 0;
-  background: rgba(60, 30, 100, 0.35);
-  border-radius: 32px;
-  align-items: center;
-  justify-content: center;
-  z-index: 20;
-}
-#capture-panel {
-  width: 88%;
-  max-width: 320px;
-  background: linear-gradient(160deg, #fff9e0, #ffe9b0);
+  margin: auto;
+  width: min(92vw, 490px);
+  max-width: none;
+  max-height: calc(100vh - 24px);
+  max-height: calc(100dvh - 24px);
+  padding: 0;
   border: 3px solid #ffcf5c;
   border-radius: 24px;
-  padding: 20px 16px 22px;
-  text-align: center;
-  display: flex; flex-direction: column; align-items: center;
-  box-shadow: 0 14px 40px rgba(0,0,0,0.25);
+  background: #fff9e0;
+  color: #482c65;
+  box-shadow: 0 14px 40px rgba(0,0,0,.25);
 }
-.monsterball {
-  width: 70px; height: 70px; margin: 4px auto 8px;
-  border-radius: 50%;
-  background: linear-gradient(to bottom, #ff5555 0%, #ff5555 46%, #2b2b2b 46%, #2b2b2b 54%, #ffffff 54%, #ffffff 100%);
-  box-shadow: 0 0 0 3px #2b2b2b, 0 6px 14px rgba(0,0,0,0.25);
-  position: relative;
+#capture-overlay::backdrop { background: rgba(60,30,100,.55); }
+.capture-stage {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 19;
+  --capture-time: 3.2s;
+  --ground: 24px;
 }
+.capture-target {
+  position: absolute;
+  left: var(--target-x);
+  top: var(--target-y);
+}
+.capture-actor { position: absolute; translate: -50% -50%; }
+.capture-stage .capture-poke-visual {
+  width: clamp(104px, 25vw, 168px);
+  height: clamp(104px, 25vw, 168px);
+  filter: drop-shadow(0 3px 6px #fff);
+}
+.capture-poke-visual {
+  width: clamp(180px, 56vw, 220px);
+  height: clamp(180px, 56vw, 220px);
+  max-height: 46dvh;
+  display: grid;
+  place-items: center;
+}
+.capture-poke-visual img { width: 100%; height: 100%; object-fit: contain; }
+.capture-poke-visual .poke-emoji-fallback { font-size: 4rem; }
+#capture-overlay [hidden], .capture-stage[hidden], .capture-stage [hidden] { display: none; }
+.capture-flight, .capture-flash, .capture-stars { position: absolute; top: 50%; left: 50%; }
+.capture-flight { z-index: 2; translate: -50% -50%; transform: translateY(var(--ground)); }
+.monsterball { position: relative; width: 56px; height: 56px; transform-origin: 50% 95%; }
+.monsterball span {
+  position: absolute; left: 0; width: 100%; height: 50%; border: 3px solid #2b2b2b;
+}
+.ball-top { top: 0; border-radius: 56px 56px 0 0; background: linear-gradient(#ff7777, #ed3333); }
+.ball-base { bottom: 0; border-radius: 0 0 56px 56px; background: linear-gradient(#fff, #d9def3); }
 .monsterball::after {
-  content: '';
-  position: absolute; top: 50%; left: 50%;
-  width: 20px; height: 20px;
-  background: #fff; border: 4px solid #2b2b2b; border-radius: 50%;
+  content: ""; position: absolute; z-index: 1; left: 50%; top: 50%; width: 19px; height: 19px;
+  border: 3px solid #2b2b2b; border-radius: 50%; background: white; transform: translate(-50%, -50%);
+}
+.capture-flash {
+  width: min(74%, 300px); aspect-ratio: 1; opacity: 0; z-index: 1;
+  border-radius: 50%; background: radial-gradient(circle, white 3%, #fff7b3 25%, #ffd86788 50%, transparent 69%);
   transform: translate(-50%, -50%);
 }
-.monsterball.ball-wobble { animation: ball-wobble 0.9s ease; }
-@keyframes ball-wobble {
-  0%, 100% { transform: rotate(0deg) scale(1); }
-  10% { transform: rotate(-18deg) scale(1.05); }
-  25% { transform: rotate(16deg) scale(1.05); }
-  40% { transform: rotate(-14deg) scale(1.05); }
-  55% { transform: rotate(10deg) scale(1.02); }
-  70% { transform: rotate(-6deg) scale(1); }
-  85% { transform: rotate(3deg) scale(1); }
+.capture-target .capture-flash { width: clamp(150px, 44vw, 280px); }
+.capture-stars { z-index: 3; transform: translateY(calc(var(--ground) + 24px)); }
+.capture-stars span {
+  position: absolute; opacity: 0; inset: 0 auto auto 0;
+  color: #fff29f; font-size: 26px; text-shadow: 0 0 10px #ff9c12, 0 0 22px #fff;
 }
-#capture-main-msg { font-size: 1.1rem; font-weight: bold; color: #a06600; margin-top: 2px; }
-#capture-reveal { display: none; flex-direction: column; align-items: center; gap: 4px; margin-top: 10px; }
-.capture-poke-visual { width: 84px; height: 84px; display: flex; align-items: center; justify-content: center; }
-.capture-poke-visual img { width: 100%; height: 100%; object-fit: contain; }
-.capture-poke-visual .poke-emoji-fallback { font-size: 2.6rem; }
-#capture-poke-name { font-size: 1.2rem; font-weight: bold; color: #6b3fa0; }
+.capture-stars span:nth-child(1) { --x: -90px; --y: -50px; }
+.capture-stars span:nth-child(2) { --x: -58px; --y: -92px; }
+.capture-stars span:nth-child(3) { --x: -10px; --y: -110px; }
+.capture-stars span:nth-child(4) { --x: 42px; --y: -95px; }
+.capture-stars span:nth-child(5) { --x: 76px; --y: -53px; }
+.capture-stars span:nth-child(6) { --x: 58px; --y: -12px; }
+.capture-playing .capture-flight { animation: capture-flight var(--capture-time) both; }
+.capture-playing .monsterball { animation: capture-wobble var(--capture-time) both; }
+.capture-playing .ball-top { animation: capture-open var(--capture-time) both; }
+.capture-playing .capture-actor { animation: capture-draw var(--capture-time) both; }
+.capture-playing .capture-flash { animation: capture-flash var(--capture-time) both; }
+.capture-playing .capture-stars span { animation: capture-stars .37s 2.83s ease-out both; }
+@keyframes capture-flight {
+  0%, 7% { transform: translate(var(--throw-x), var(--throw-y)) rotate(-235deg); }
+  14% { transform: translate(calc(var(--throw-x) * .63), calc(var(--throw-y) * .52 - 64px)) rotate(-146deg); }
+  20% { transform: translate(calc(var(--throw-x) * .27), calc(var(--throw-y) * .18 - 48px)) rotate(-65deg); }
+  27%, 46% { transform: translate(0, 0) rotate(0); }
+  55% { transform: translateY(var(--ground)); }
+  58% { transform: translateY(calc(var(--ground) - 11px)); }
+  62%, 100% { transform: translateY(var(--ground)); }
+}
+@keyframes capture-open {
+  0%, 27%, 46%, 100% { transform: none; }
+  32%, 41% { transform: translate(-4px, -15px) rotate(-24deg); }
+}
+@keyframes capture-draw {
+  0% { opacity: 0; transform: scale(.9); }
+  8%, 27% { opacity: 1; transform: scale(1); }
+  35% { opacity: 1; filter: brightness(1.6); transform: scale(.65); }
+  44%, 100% { opacity: 0; filter: brightness(2); transform: scale(.03); }
+}
+@keyframes capture-flash {
+  0%, 26%, 48%, 100% { opacity: 0; }
+  31%, 39% { opacity: 1; }
+}
+@keyframes capture-wobble {
+  0%, 61%, 68%, 71%, 78%, 81%, 88%, 100% { transform: rotate(0); }
+  63%, 73%, 83% { transform: rotate(-18deg); }
+  66%, 76%, 86% { transform: rotate(17deg); }
+}
+@keyframes capture-stars {
+  0% { opacity: 0; transform: scale(.3); }
+  23% { opacity: 1; }
+  100% { opacity: 0; transform: translate(var(--x), var(--y)) scale(1.2); }
+}
+#capture-reveal {
+  text-align: center; display: grid; justify-items: center; gap: 8px;
+  padding: 12px 16px 16px;
+  background: radial-gradient(circle at 50% 32%, #fff, #fff4d6 62%, #ffe4a1);
+}
+#capture-poke-name { font-size: clamp(1.4rem, 6vw, 2rem); font-weight: bold; color: #6b3fa0; }
+#capture-next {
+  min-height: 46px; margin-top: 4px; padding: 8px 18px; font: inherit; font-weight: bold;
+  color: white; background: #713bb0; border: 0; border-radius: 12px; cursor: pointer;
+}
+@media (max-height: 480px) {
+  .capture-stage { --ground: 14px; }
+  .capture-flight { scale: .78; }
+  #capture-reveal .capture-poke-visual { height: 110px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .capture-playing *, .capture-playing *::after { animation: none !important; }
+}
 
 /* ── クリア画面 ── */
 #clear-screen {
@@ -306,11 +400,14 @@ h1 {
   .map-wrap { max-width: 620px; }
 }
 </style>
+<link rel="stylesheet" href="capture-collection.css">
+<link rel="stylesheet" href="prefecture-trivia.css">
 </head>
 <body>
 
 <div class="back-bar">
   <a class="back-btn" href="../../index.html">← トップにもどる</a>
+  <button id="play-region-return" type="button" class="back-btn region-back" hidden>← 地方えらびにもどる</button>
 </div>
 
 <div id="app">
@@ -318,6 +415,9 @@ h1 {
   <!-- ── 地方選択画面 ── -->
   <div id="start-screen">
     <h1>🗾 ポケモンを探せ！<br>都道府県クイズ</h1>
+    <div id="start-collection-progress" class="collection-summary"></div>
+    <button id="open-collection" type="button" class="pref-region-chip">📖 ぼくの ほかくずかん</button>
+    <label class="trivia-setting"><input id="trivia-enabled" type="checkbox" checked> まめちしき</label>
     <div class="region-picker-label">🗺️ ちほうを えらんでね</div>
     <div id="pref-region-picker"></div>
     <div class="start-howto">
@@ -343,24 +443,39 @@ h1 {
 
     <div class="map-wrap" id="map-wrap">
       <svg id="pref-map" viewBox="0 0 750 840" xmlns="http://www.w3.org/2000/svg"></svg>
+      <p class="map-credit"><a href="https://www.amcharts.com/">地図データ © amCharts</a></p>
     </div>
 
     <div id="feedback"></div>
 
-    <!-- ── GET！演出オーバーレイ ── -->
-    <div id="capture-overlay">
-      <div id="capture-panel">
-        <div class="monsterball" id="capture-ball"></div>
-        <div id="capture-main-msg">ポケモンを GET！</div>
-        <div id="capture-reveal">
-          <div class="capture-poke-visual">
-            <img id="capture-poke-img">
-            <span id="capture-poke-fallback" class="poke-emoji-fallback" style="display:none;">🐾</span>
-          </div>
-          <div id="capture-poke-name"></div>
+    <div id="map-capture" class="capture-stage" aria-hidden="true" hidden>
+      <div class="capture-target">
+        <div class="capture-actor">
+          <div class="capture-poke-visual"><img alt=""><span class="poke-emoji-fallback" hidden>🐾</span></div>
         </div>
+        <div class="capture-flash"></div>
+        <div class="capture-flight"><div class="monsterball"><span class="ball-base"></span><span class="ball-top"></span></div></div>
+        <div class="capture-stars"><span>✦</span><span>★</span><span>✧</span><span>★</span><span>✦</span><span>✧</span></div>
       </div>
     </div>
+
+    <!-- ── 捕獲結果 ── -->
+    <dialog id="capture-overlay" aria-label="ポケモンの ほかく">
+      <div id="capture-reveal" hidden>
+        <div class="capture-poke-visual"><img alt=""><span class="poke-emoji-fallback" hidden>🐾</span></div>
+        <div id="capture-poke-name" role="status"></div>
+        <p>なかまになったよ！</p>
+        <section id="capture-trivia" aria-labelledby="trivia-title" hidden>
+          <h2 id="trivia-title"><span id="trivia-icon" aria-hidden="true"></span> まめちしき</h2>
+          <p id="trivia-text"></p>
+          <img id="trivia-photo" alt="ならこうえんの シカ" decoding="async" hidden>
+          <button id="trivia-speak" type="button" class="back-btn region-back" hidden>🔊 よみあげる</button>
+          <p id="trivia-speech-status" role="status" hidden></p>
+        </section>
+        <button id="capture-next" type="button">つぎの もんだいへ</button>
+        <button id="capture-region-return" type="button" class="back-btn region-back">← 地方えらびにもどる</button>
+      </div>
+    </dialog>
   </div>
 
   <!-- ── クリア画面 ── -->
@@ -375,64 +490,116 @@ h1 {
     <div class="badge-get-label">かんとうバッジ GET！</div>
     <div class="result-btns">
       <button id="retry-btn">もういちどあそぶ 🔄</button>
+      <button id="result-collection" type="button" class="pref-region-chip">📖 ぼくの ほかくずかん</button>
+      <button id="region-return" class="pref-region-chip">ちほうを えらぶ</button>
       <a id="home-btn" href="../../index.html">🏠 トップにもどる</a>
     </div>
   </div>
 
+  <section id="collection-screen" hidden aria-labelledby="collection-title">
+    <button id="collection-back" type="button" class="back-btn region-back">← 地方えらびにもどる</button>
+    <h1 id="collection-title" tabindex="-1">📖 ぼくの ほかくずかん</h1>
+    <div class="collection-filters">
+      <label>どこを みる？<select id="collection-scope">
+        <option value="all">ぜんこく</option><option value="region">ちほう</option><option value="prefecture">とどうふけん</option>
+      </select></label>
+      <label id="collection-region-label" hidden>ちほう<select id="collection-region"></select></label>
+      <label id="collection-pref-label" hidden>とどうふけん<select id="collection-pref"></select></label>
+      <label>みる ポケモン<select id="collection-status">
+        <option value="all">すべて</option><option value="caught">つかまえた</option><option value="uncaught">まだ つかまえていない</option>
+      </select></label>
+    </div>
+    <div id="collection-progress" class="collection-summary" aria-live="polite"></div>
+    <button id="collection-play" type="button" class="pref-region-chip" hidden>この ちほうで あそぶ</button>
+    <p id="collection-empty" hidden>ここに ひょうじする ポケモンは いないよ。</p>
+    <ul id="collection-cards" aria-label="ポケモンいちらん"></ul>
+    <button id="collection-more" type="button" class="pref-region-chip" hidden>もっと みる</button>
+  </section>
+
 </div>
 
-<script src="../../assets/data/pokemon/pokemon.js"></script>
-<script src="../../assets/data/prefectures/regions.js"></script>
+<script id="pref-pokedex-data" src="../../pokedex/data/pokemon.js"></script>
 <script src="../../assets/data/prefectures/kanto.js"></script>
-<script src="data/questions.js"></script>
+<script src="data/regional-maps.js"></script>
+<script src="data/regional-stages.js"></script>
+<script src="data/pokemon-encounters.js"></script>
+<script src="data/capture-progress.js"></script>
+<script src="capture-collection.js"></script>
+<script src="data/prefecture-trivia.js"></script>
+<script src="prefecture-trivia.js"></script>
 <script>
 // ============================================================
-// 都道府県クイズ（関東編）
+// 都道府県クイズ
 // ============================================================
 // 使用データ：
-//   POKEMON_LIST              … assets/data/pokemon/pokemon.js（共有）
-//   PREF_REGIONS               … assets/data/prefectures/regions.js（共有）
+//   全国図鑑の名前と番号       … pokedex/data/pokemon.js
+//   PREF_QUIZ_STAGES           … data/regional-stages.js
 //   PREFECTURE_SHAPES_KANTO     … assets/data/prefectures/kanto.js（地図データ、ローカル保存済み）
-//   PREF_QUIZ_QUESTIONS_KANTO   … games/pokemon-pref-quiz/data/questions.js（このゲーム専用の出題データ）
+//   PREF_QUIZ_ENCOUNTERS       … data/pokemon-encounters.js（県ごとの通常出現番号）
 //
 // 地図データは実行時に外部から取得することはなく、上記のローカル
 // ファイルだけを参照します（外部プロキシ・外部APIへの依存なし）。
 const IMG_BASE = '../../assets/images/pokemon/';
+const POKEMON_BY_ID = new Map(document.getElementById('pref-pokedex-data').pokedexData.pokemon.map(({id, name}) =>
+  [id, {name, image: `${String(id).padStart(3, '0')}.png`}]));
 
 // ============================================================
-// 地方選択（今は関東のみプレイ可能。将来 available:true が増えたら
-// 自動的に選択肢に表示される）
+// 地方選択と進捗
 // ============================================================
-let prefRegion = (PREF_REGIONS.find(r => r.available) || PREF_REGIONS[0]).key;
+let prefRegion = 'kanto';
+const progressKey = 'sgame.pref-quiz.progress.v1';
+function readStageProgress() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(progressKey));
+    if (saved && typeof saved === 'object' && !Array.isArray(saved)) return saved;
+  } catch { /* The quiz is playable without storage. */ }
+  return {};
+}
+let stageProgress = readStageProgress();
+
+function refreshStageProgress() {
+  const current = {...stageProgress, ...readStageProgress()};
+  stageProgress = PREF_CAPTURE_PROGRESS.migrate(current);
+  if (stageProgress !== current) writeStageProgress();
+}
+
+function writeStageProgress() {
+  try { localStorage.setItem(progressKey, JSON.stringify(stageProgress)); } catch {}
+}
+
+function getStage() {
+  return PREF_QUIZ_STAGES.find(stage => stage.key === prefRegion);
+}
+
+function saveStageProgress(update) {
+  refreshStageProgress();
+  const progress = stageProgress[prefRegion] ?? {};
+  stageProgress[prefRegion] = {...progress, ...update(progress)};
+  writeStageProgress();
+}
 
 function renderPrefRegionPicker() {
   const wrap = document.getElementById('pref-region-picker');
+  const counts = PREF_COLLECTION.summarize(stageProgress);
+  PREF_COLLECTION.showStartProgress(counts);
   wrap.innerHTML = '';
-  PREF_REGIONS.forEach(r => {
+  PREF_QUIZ_STAGES.forEach(r => {
     const chip = document.createElement('button');
     chip.className = 'pref-region-chip'
-      + (r.key === prefRegion ? ' selected' : '')
-      + (r.available ? '' : ' locked');
-    chip.textContent = r.available ? r.label : `${r.label} 🔒`;
-    chip.disabled = !r.available;
-    if (r.available) {
-      chip.addEventListener('click', () => {
-        prefRegion = r.key;
-        renderPrefRegionPicker();
-      });
-    }
+      + (r.key === prefRegion ? ' selected' : '');
+    PREF_COLLECTION.fillRegionChip(chip, r, counts);
+    chip.setAttribute('aria-pressed', String(r.key === prefRegion));
+    chip.addEventListener('click', () => {
+      prefRegion = r.key;
+      renderPrefRegionPicker();
+      wrap.querySelector('.selected').focus();
+    });
     wrap.appendChild(chip);
   });
 }
 
 function getShapeData() {
-  // 今後、地方ごとの PREFECTURE_SHAPES_* を切り替えられるようにしておく
-  if (prefRegion === 'kanto') return PREFECTURE_SHAPES_KANTO;
-  return PREFECTURE_SHAPES_KANTO;
-}
-function getQuestionData() {
-  if (prefRegion === 'kanto') return PREF_QUIZ_QUESTIONS_KANTO;
-  return PREF_QUIZ_QUESTIONS_KANTO;
+  return getStage().map;
 }
 
 // ============================================================
@@ -441,6 +608,31 @@ function getQuestionData() {
 const AudioCtx = window.AudioContext || window.webkitAudioContext;
 let audioCtx;
 function getAC() { if (!audioCtx) audioCtx = new AudioCtx(); return audioCtx; }
+
+const playTimers = new Set();
+let cleanupCapture = null;
+
+function duringPlay(action, delay) {
+  const timer = setTimeout(() => {
+    playTimers.delete(timer);
+    action();
+  }, delay);
+  playTimers.add(timer);
+}
+
+function stopPlayEffects() {
+  PREFECTURE_TRIVIA.hide();
+  for (const timer of playTimers) clearTimeout(timer);
+  playTimers.clear();
+  cleanupCapture?.();
+  document.querySelectorAll('.sparkle-particle').forEach(particle => particle.remove());
+  const overlay = document.getElementById('capture-overlay');
+  if (overlay.open) overlay.close();
+  document.getElementById('capture-next').onclick = null;
+  const context = audioCtx;
+  audioCtx = null;
+  if (context && context.state !== 'closed') context.close().catch(() => {});
+}
 
 function playPinPon() {
   const ac = getAC();
@@ -455,6 +647,26 @@ function playPinPon() {
   const t = ac.currentTime;
   make(880, t,        0.5);
   make(660, t + 0.22, 0.65);
+}
+function playCaptureFanfare() {
+  const ac = getAC();
+  const start = ac.currentTime;
+  const notes = [[587.33, 0, .18], [739.99, .14, .18], [880, .28, .20],
+    [1108.73, .44, .21], [1318.51, .60, .23], [1760, .76, .47]];
+  for (const [frequency, offset, duration] of notes) {
+    const at = start + offset;
+    const tone = ac.createOscillator();
+    const envelope = ac.createGain();
+    tone.type = 'triangle';
+    tone.frequency.value = frequency;
+    tone.connect(envelope);
+    envelope.connect(ac.destination);
+    envelope.gain.setValueAtTime(.001, at);
+    envelope.gain.exponentialRampToValueAtTime(.23, at + .016);
+    envelope.gain.exponentialRampToValueAtTime(.001, at + duration);
+    tone.start(at);
+    tone.stop(at + duration);
+  }
 }
 function playBuBu() {
   const ac = getAC();
@@ -514,7 +726,7 @@ function launchSparkles(cx, cy) {
     el.style.setProperty('--dur', (0.75 + Math.random() * 0.35) + 's');
     el.style.animationDelay = (i * 0.042) + 's';
     document.body.appendChild(el);
-    setTimeout(() => el.remove(), 1200);
+    duringPlay(() => el.remove(), 1200);
   });
 }
 
@@ -538,11 +750,11 @@ function findPref(code) {
   return getShapeData().prefectures.find(p => p.code === code);
 }
 function findPokemon(id) {
-  return POKEMON_LIST.find(p => p.id === id);
+  return POKEMON_BY_ID.get(id);
 }
 
 function buildSessionQueue() {
-  return shuffle(getQuestionData());
+  return shuffle(getShapeData().prefectures.map(({code}) => ({pref_code: code})));
 }
 
 // ============================================================
@@ -551,18 +763,37 @@ function buildSessionQueue() {
 function renderMap() {
   const svg = document.getElementById('pref-map');
   const shapeData = getShapeData();
+  const create = (tag, attributes) => {
+    const node = document.createElementNS('http://www.w3.org/2000/svg', tag);
+    for (const [name, value] of Object.entries(attributes)) node.setAttribute(name, value);
+    return node;
+  };
   svg.setAttribute('viewBox', shapeData.viewBox);
   svg.innerHTML = '';
+  if (shapeData.inset) {
+    const [x, y, width, height] = shapeData.inset;
+    svg.appendChild(create('rect', {x, y, width, height, rx: 18, class: 'pref-inset'}));
+  }
+  const markers = [];
   shapeData.prefectures.forEach(pref => {
-    const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-    path.setAttribute('d', pref.d);
-    path.setAttribute('class', 'pref-path');
-    path.setAttribute('data-code', pref.code);
-    path.setAttribute('role', 'button');
-    path.setAttribute('aria-label', '都道府県を えらぶ');
-    path.addEventListener('click', () => handlePrefClick(pref.code, path));
+    const path = create('path', {d: pref.d, class: 'pref-path', 'data-code': pref.code,
+      role: 'button', 'aria-label': '都道府県を えらぶ', tabindex: 0});
+    const select = () => handlePrefClick(pref.code, path);
+    path.addEventListener('click', select);
+    path.addEventListener('keydown', event => {
+      if (event.key !== 'Enter' && event.key !== ' ') return;
+      event.preventDefault();
+      select();
+    });
     svg.appendChild(path);
+    if (pref.small || pref.code === '47') {
+      const [cx, cy] = pref.anchor;
+      const hit = create('circle', {cx, cy, r: 44, class: 'pref-hit', 'aria-hidden': 'true'});
+      hit.addEventListener('click', select);
+      markers.push(hit, create('circle', {cx, cy, r: 9, class: 'pref-hit-mark', 'aria-hidden': 'true'}));
+    }
   });
+  svg.append(...markers);
 }
 
 function resetMapState() {
@@ -592,6 +823,9 @@ function showQuestion() {
   resetMapState();
 
   const q = currentQuestion();
+  refreshStageProgress();
+  q.pokemon_id ??= PREF_CAPTURE_PROGRESS.choose(
+    PREF_QUIZ_ENCOUNTERS[q.pref_code], stageProgress[prefRegion] ?? {}, q.pref_code);
   const pokemon = findPokemon(q.pokemon_id);
   const pref = findPref(q.pref_code);
 
@@ -625,12 +859,21 @@ function handlePrefClick(code, pathEl) {
     const pref = findPref(q.pref_code);
     fb.textContent = `⭕ せいかい！ここが ${pref.name_hiragana}！`;
     fb.className = 'correct';
-    playPinPon();
+    try {
+      const ac = getAC();
+      if (ac.state === 'suspended') ac.resume().catch(() => {});
+      playPinPon();
+    } catch { /* Audio is optional. */ }
 
     const r = pathEl.getBoundingClientRect();
     launchSparkles(r.left + r.width / 2, r.top + r.height / 2);
 
-    setTimeout(() => triggerCaptureOverlay(q.pokemon_id), 550);
+    const pokemon = findPokemon(q.pokemon_id);
+    duringPlay(() => showCapture({target: pathEl, anchor: pref.anchor, name: pokemon.name, image: IMG_BASE + pokemon.image,
+      prefectureCode: q.pref_code, pokemonId: q.pokemon_id,
+      onCaptured: () => saveStageProgress(progress => PREF_CAPTURE_PROGRESS.record(
+        progress, q.pref_code, q.pokemon_id)),
+      last: currentIndex + 1 === sessionQueue.length, onContinue: advanceQuestion}), 550);
   } else {
     fb.textContent = '❌ おしい！そこじゃないよ！';
     fb.className = 'wrong';
@@ -639,47 +882,91 @@ function handlePrefClick(code, pathEl) {
     pathEl.classList.remove('pref-wrong-flash');
     void pathEl.offsetWidth;
     pathEl.classList.add('pref-wrong-flash');
-    setTimeout(() => pathEl.classList.remove('pref-wrong-flash'), 450);
+    duringPlay(() => pathEl.classList.remove('pref-wrong-flash'), 450);
   }
 }
 
 // ============================================================
 // GET！演出
 // ============================================================
-function triggerCaptureOverlay(pokemonId) {
+function showCapture({target, anchor, name, image, prefectureCode, pokemonId, last, onCaptured, onContinue}) {
   const overlay = document.getElementById('capture-overlay');
-  const ball    = document.getElementById('capture-ball');
-  const reveal  = document.getElementById('capture-reveal');
+  const stage = document.getElementById('map-capture');
+  if (overlay.open || !stage.hidden) return;
+  const reveal = document.getElementById('capture-reveal');
+  const next = document.getElementById('capture-next');
+  for (const container of [stage, reveal]) {
+    const visual = container.querySelector('.capture-poke-visual');
+    const picture = visual.querySelector('img');
+    const fallback = visual.querySelector('span');
+    picture.hidden = false;
+    fallback.hidden = true;
+    picture.onerror = () => {
+      picture.hidden = true;
+      fallback.hidden = false;
+    };
+    picture.src = image;
+  }
 
-  overlay.style.display = 'flex';
-  reveal.style.display  = 'none';
+  reveal.hidden = true;
+  stage.hidden = false;
+  next.disabled = true;
+  next.textContent = last ? 'けっかを みる' : 'つぎの もんだいへ';
+  const position = () => {
+    const bounds = target.getBoundingClientRect();
+    const viewport = stage.getBoundingClientRect();
+    const center = anchor
+      ? new DOMPoint(...anchor).matrixTransform(target.getScreenCTM())
+      : {x: bounds.left + bounds.width / 2, y: bounds.top + bounds.height / 2};
+    const x = center.x - viewport.left;
+    const y = center.y - viewport.top;
+    stage.style.setProperty('--target-x', x + 'px');
+    stage.style.setProperty('--target-y', y + 'px');
+    stage.style.setProperty('--throw-x', (20 - x) + 'px');
+    stage.style.setProperty('--throw-y', (viewport.height - 28 - y) + 'px');
+  };
+  position();
+  const mapObserver = new ResizeObserver(position);
+  mapObserver.observe(target.ownerSVGElement);
+  window.addEventListener('resize', position);
+  window.addEventListener('scroll', position, true);
+  stage.classList.add('capture-playing');
+  cleanupCapture = () => {
+    stage.classList.remove('capture-playing');
+    stage.hidden = true;
+    mapObserver.disconnect();
+    window.removeEventListener('resize', position);
+    window.removeEventListener('scroll', position, true);
+    cleanupCapture = null;
+  };
 
-  ball.classList.remove('ball-wobble');
-  void ball.offsetWidth;
-  ball.classList.add('ball-wobble');
-  playFlip();
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const sound = effect => {
+    try { effect(); } catch { /* Audio is optional. */ }
+  };
+  if (!reduced) duringPlay(() => sound(playFlip), 860);
+  duringPlay(() => sound(playCaptureFanfare), reduced ? 150 : 2830);
+  duringPlay(() => {
+    cleanupCapture();
+    reveal.hidden = false;
+    document.getElementById('capture-poke-name').textContent = name + ' GET！';
+    PREFECTURE_TRIVIA.show(prefectureCode, pokemonId);
+    onCaptured();
+    next.disabled = false;
+    overlay.showModal();
+    next.focus();
+  }, reduced ? 250 : 3200);
 
-  setTimeout(() => {
-    const pokemon = findPokemon(pokemonId);
-    reveal.style.display = 'flex';
-    const img = document.getElementById('capture-poke-img');
-    const pfb = document.getElementById('capture-poke-fallback');
-    img.style.display = 'block';
-    pfb.style.display = 'none';
-    img.onerror = () => { img.style.display = 'none'; pfb.style.display = 'block'; };
-    img.src = IMG_BASE + pokemon.image;
-    document.getElementById('capture-poke-name').textContent = pokemon.name + ' GET！';
-
-    playPinPon();
-    const r = document.querySelector('.capture-poke-visual').getBoundingClientRect();
-    launchSparkles(r.left + r.width / 2, r.top + r.height / 2);
-  }, 850);
-
-  setTimeout(() => {
-    overlay.style.display = 'none';
-    advanceQuestion();
-  }, 2200);
+  next.onclick = () => {
+    if (next.disabled || !overlay.open) return;
+    next.disabled = true;
+    next.onclick = null;
+    PREFECTURE_TRIVIA.hide();
+    overlay.close();
+    onContinue();
+  };
 }
+document.getElementById('capture-overlay').addEventListener('cancel', event => event.preventDefault());
 
 function advanceQuestion() {
   currentIndex++;
@@ -691,6 +978,10 @@ function advanceQuestion() {
 // 画面切り替え
 // ============================================================
 function showStartScreen() {
+  stopPlayEffects();
+  document.getElementById('collection-screen').hidden = true;
+  document.getElementById('play-region-return').hidden = true;
+  refreshStageProgress();
   document.getElementById('quiz-screen').style.display  = 'none';
   document.getElementById('clear-screen').style.display = 'none';
   document.getElementById('start-screen').style.display  = 'flex';
@@ -698,6 +989,8 @@ function showStartScreen() {
 }
 
 function startQuiz() {
+  document.getElementById('collection-screen').hidden = true;
+  document.getElementById('play-region-return').hidden = false;
   sessionQueue = buildSessionQueue();
   currentIndex = 0;
   renderMap();
@@ -710,20 +1003,42 @@ function startQuiz() {
 }
 
 function showClearScreen() {
+  const stage = getStage();
+  saveStageProgress(() => ({cleared: true}));
+  document.getElementById('clear-title').textContent = `${stage.reading}ちほう クリア！`;
+  document.getElementById('clear-subtitle').textContent =
+    `${stage.map.prefectures.length}つの とどうふけんを ぜんぶ みつけたよ！`;
+  document.querySelector('.pref-badge-text').textContent = stage.reading;
+  document.querySelector('.badge-get-label').textContent = `${stage.reading}バッジ GET！`;
   document.getElementById('progress-bar').style.width = '100%';
   document.getElementById('quiz-screen').style.display  = 'none';
   document.getElementById('clear-screen').style.display = 'flex';
 
   playFinale();
   const cx = window.innerWidth / 2, cy = window.innerHeight / 2;
-  setTimeout(() => launchSparkles(cx, cy),          150);
-  setTimeout(() => launchSparkles(cx - 80, cy - 60), 500);
-  setTimeout(() => launchSparkles(cx + 80, cy - 60), 750);
+  duringPlay(() => launchSparkles(cx, cy),          150);
+  duringPlay(() => launchSparkles(cx - 80, cy - 60), 500);
+  duringPlay(() => launchSparkles(cx + 80, cy - 60), 750);
 }
 
 // ── イベント ──
 document.getElementById('pref-start-btn').addEventListener('click', startQuiz);
 document.getElementById('retry-btn').addEventListener('click', startQuiz);
+PREF_COLLECTION.bind({
+  getProgress: () => { refreshStageProgress(); return stageProgress; },
+  getRegion: () => prefRegion,
+  goBack: showStartScreen,
+  play: region => { prefRegion = region; startQuiz(); },
+  pokemon: POKEMON_BY_ID,
+  imageBase: IMG_BASE,
+  stopEffects: stopPlayEffects,
+});
+for (const id of ['region-return', 'play-region-return', 'capture-region-return']) {
+  document.getElementById(id).addEventListener('click', () => {
+    showStartScreen();
+    document.querySelector('#pref-region-picker .selected').focus();
+  });
+}
 
 showStartScreen();
 </script>

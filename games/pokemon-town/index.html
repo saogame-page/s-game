@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>🏘️ ポケモンタウン — ちびっこミニゲームランド</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Kosugi+Maru&display=swap');
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Kosugi Maru', 'Hiragino Maru Gothic ProN', 'BIZ UDGothic', sans-serif;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  overflow-x: hidden;
+
+  /* 他のポケモン系ゲームと同じCSSグラデーション背景（画像ファイル参照なし） */
+  background-color: #fbf9ff;
+  background-image:
+    radial-gradient(circle, rgba(139, 92, 246, 0.07) 0 1.5px, transparent 2px),
+    radial-gradient(circle, rgba(255, 160, 200, 0.07) 0 1px, transparent 1.6px),
+    linear-gradient(145deg, #fffdfb 0%, #fbf8ff 48%, #f4fbff 100%);
+  background-size: 42px 42px, 42px 42px, 100% 100%;
+  background-position: 0 0, 21px 21px, 0 0;
+  background-repeat: repeat;
+  padding: 12px 12px 48px;
+}
+
+.back-bar { width: 100%; max-width: 560px; margin-bottom: 8px; }
+.back-btn {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 8px 18px; background: rgba(255,255,255,0.88); color: #aaa;
+  border: 2px solid #ebebeb; border-radius: 999px;
+  font-family: inherit; font-size: 0.88rem; font-weight: bold;
+  cursor: pointer; text-decoration: none; box-shadow: 0 2px 0 #e0e0e0;
+  transition: color 0.15s, transform 0.12s;
+  -webkit-tap-highlight-color: transparent;
+}
+.back-btn:hover  { color: #666; transform: translateY(-1px); }
+.back-btn:active { transform: translateY(1px); }
+
+#app {
+  background: rgba(255,255,255,0.93);
+  border-radius: 32px;
+  padding: 18px 14px 24px;
+  max-width: 560px;
+  width: 100%;
+  box-shadow:
+    0 0 0 3px #e8d0ff,
+    0 10px 40px rgba(160,80,255,0.10),
+    0 2px 12px rgba(0,0,0,0.07);
+  text-align: center;
+  position: relative;
+}
+
+h1 {
+  font-size: clamp(1.25rem, 4.4vw, 1.7rem);
+  color: #9b59b6;
+  letter-spacing: 1px;
+  text-shadow: 2px 3px 0 #e8d0ff;
+  margin-bottom: 8px;
+}
+
+/* ── ステータスバー ── */
+.status-bar {
+  display: flex; justify-content: center; gap: 10px; flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+.status-chip {
+  display: flex; align-items: center; gap: 6px;
+  background: linear-gradient(160deg, #fff9e0, #ffeecc);
+  border: 2px solid #ffcf5c; border-radius: 999px;
+  padding: 8px 16px; font-weight: bold; font-size: 1rem; color: #a06600;
+}
+.status-chip.level {
+  background: linear-gradient(160deg, #f0e8ff, #e6d4ff);
+  border-color: #c9a6ff; color: #6b3fa0;
+}
+.coin-anim { display: inline-block; }
+@keyframes coin-bump { 0% { transform: scale(1); } 40% { transform: scale(1.3); } 100% { transform: scale(1); } }
+.coin-anim.bump { animation: coin-bump 0.3s ease; }
+
+/* ── 町グリッド ── */
+#town-wrap { display: flex; justify-content: center; margin-bottom: 12px; }
+#town-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  grid-template-rows: repeat(4, 1fr);
+  gap: 8px;
+  width: min(100%, 420px);
+  aspect-ratio: 1 / 1;
+}
+.plot {
+  position: relative;
+  border-radius: 16px;
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 0.12s;
+  overflow: hidden;
+}
+.plot:active { transform: scale(0.96); }
+.plot.empty {
+  background: repeating-linear-gradient(45deg, #f6ecff, #f6ecff 8px, #eee0ff 8px, #eee0ff 16px);
+  border: 3px dashed #d4aaff;
+}
+.plot.empty::after { content: '+'; font-size: 1.8rem; color: #b48cf0; font-weight: bold; }
+.plot.filled {
+  background: linear-gradient(160deg, #ffffff, #f6ecff);
+  border: 3px solid #e8d0ff;
+  box-shadow: 0 3px 8px rgba(120,60,200,0.12);
+}
+.plot-building-emoji { font-size: 1.9rem; line-height: 1; }
+.plot-resident {
+  position: absolute; top: 2px; right: 2px;
+  width: 30%; height: 30%; min-width: 20px; min-height: 20px;
+  border-radius: 50%; background: white; box-shadow: 0 0 0 2px #ffd23f;
+  display: flex; align-items: center; justify-content: center;
+  overflow: hidden;
+}
+.plot-resident img { width: 82%; height: 82%; object-fit: contain; }
+.plot-resident span { font-size: 0.7rem; }
+
+.cooldown-overlay {
+  position: absolute; inset: 0;
+  background: rgba(60, 40, 90, 0.45);
+  display: flex; align-items: center; justify-content: center;
+  color: white; font-weight: bold; font-size: 1.1rem;
+  border-radius: 13px;
+}
+.cooldown-overlay.hidden { display: none; }
+
+@keyframes float-up {
+  0%   { transform: translateY(0); opacity: 1; }
+  100% { transform: translateY(-46px); opacity: 0; }
+}
+.float-coin {
+  position: absolute; left: 50%; top: 30%; transform: translateX(-50%);
+  font-size: 1rem; font-weight: bold; color: #d99a00;
+  pointer-events: none; animation: float-up 0.9s ease-out forwards;
+  z-index: 5; text-shadow: 0 1px 2px rgba(255,255,255,0.8);
+}
+
+.sparkle-particle {
+  position: fixed; pointer-events: none; z-index: 9999; line-height: 1; user-select: none;
+  animation: sparkle-fly var(--dur, 0.85s) ease-out forwards;
+}
+@keyframes sparkle-fly {
+  0%   { transform: translate(0,0) scale(0.2) rotate(0deg); opacity: 1; }
+  70%  { opacity: 1; }
+  100% { transform: translate(var(--tx),var(--ty)) scale(1.1) rotate(var(--tr)); opacity: 0; }
+}
+
+#feedback { min-height: 1.6rem; font-size: 0.95rem; font-weight: bold; color: #888; margin: 4px 0 10px; }
+
+.play-actions { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
+.small-btn {
+  font-family: inherit; font-size: 0.85rem; font-weight: bold;
+  background: white; color: #9b59b6; border: 2px solid #e8d0ff; border-radius: 999px;
+  padding: 8px 16px; cursor: pointer; -webkit-tap-highlight-color: transparent;
+  transition: transform 0.12s;
+}
+.small-btn:hover { transform: translateY(-2px); }
+.small-btn:active { transform: translateY(1px); }
+.small-btn.danger { color: #d94b4b; border-color: #ffcfcf; }
+
+/* ── オーバーレイ共通 ── */
+.overlay {
+  display: none; position: fixed; inset: 0; background: rgba(60,30,100,0.4);
+  align-items: center; justify-content: center; z-index: 50; padding: 16px;
+}
+.overlay-card {
+  background: white; border-radius: 28px; padding: 24px 20px; text-align: center;
+  max-width: 340px; width: 100%; box-shadow: 0 16px 44px rgba(0,0,0,0.3);
+  display: flex; flex-direction: column; align-items: center; gap: 12px;
+}
+.overlay-emoji { font-size: 3.6rem; line-height: 1; }
+.overlay-title { font-size: 1.3rem; font-weight: bold; color: #9b59b6; }
+.overlay-desc { font-size: 0.92rem; color: #777; line-height: 1.6; }
+.overlay-btn {
+  font-family: inherit; font-size: 1rem; font-weight: bold;
+  background: linear-gradient(150deg, #b26cff, #7c3aed); color: white;
+  border: none; border-radius: 20px; padding: 12px 26px; cursor: pointer;
+  box-shadow: 0 6px 0 #5b21b6; -webkit-tap-highlight-color: transparent;
+  transition: transform 0.15s; width: 100%;
+}
+.overlay-btn:active { transform: translateY(4px); box-shadow: 0 2px 0 #5b21b6; }
+.overlay-btn.secondary { background: white; color: #9b59b6; box-shadow: 0 4px 0 #ddd; border: 2px solid #e8d0ff; }
+
+/* ── 建設メニュー ── */
+.build-list { display: flex; flex-direction: column; gap: 10px; width: 100%; }
+.build-item {
+  display: flex; align-items: center; gap: 10px; text-align: left;
+  background: linear-gradient(160deg, #fff, #f6ecff); border: 2px solid #e8d0ff;
+  border-radius: 16px; padding: 10px 12px; cursor: pointer; font-family: inherit;
+  width: 100%; -webkit-tap-highlight-color: transparent; transition: transform 0.12s;
+}
+.build-item:hover:not(:disabled) { transform: translateY(-2px); }
+.build-item:disabled { background: #f2f2f2; border-color: #e0e0e0; cursor: default; opacity: 0.75; }
+.build-emoji { font-size: 1.7rem; flex: 0 0 auto; }
+.build-info { flex: 1; }
+.build-name { font-weight: bold; color: #6b3fa0; font-size: 0.95rem; }
+.build-item:disabled .build-name { color: #aaa; }
+.build-sub { font-size: 0.72rem; color: #999; }
+.build-cost { font-weight: bold; color: #a06600; font-size: 0.9rem; flex: 0 0 auto; }
+.build-item:disabled .build-cost { color: #bbb; }
+
+@media (max-width: 380px) {
+  .status-chip { font-size: 0.88rem; padding: 7px 12px; }
+}
+</style>
+</head>
+<body>
+
+<div class="back-bar">
+  <a class="back-btn" href="../../index.html">← トップにもどる</a>
+</div>
+
+<div id="app">
+  <h1>🏘️ ポケモンタウンを そだてよう</h1>
+
+  <div class="status-bar">
+    <div class="status-chip"><span class="coin-anim" id="coin-anim">💰</span> <span id="coin-count">0</span></div>
+    <div class="status-chip level">🏆 まちレベル <span id="town-level">1</span></div>
+  </div>
+
+  <div id="town-wrap"><div id="town-grid"></div></div>
+
+  <div id="feedback">あきちを タップして たてものを たてよう！</div>
+
+  <div class="play-actions">
+    <button class="small-btn danger" id="reset-btn">🔄 まちを リセット</button>
+  </div>
+</div>
+
+<!-- ── 建設メニュー ── -->
+<div class="overlay" id="build-overlay">
+  <div class="overlay-card">
+    <div class="overlay-emoji">🏗️</div>
+    <div class="overlay-title">なにを たてる？</div>
+    <div class="build-list" id="build-list"></div>
+    <button class="overlay-btn secondary" id="build-cancel-btn">やめる</button>
+  </div>
+</div>
+
+<!-- ── 住民おしらせ ── -->
+<div class="overlay" id="move-in-overlay">
+  <div class="overlay-card">
+    <div class="overlay-emoji" id="move-in-emoji">🎉</div>
+    <div class="overlay-title">ひっこして きたよ！</div>
+    <div class="overlay-desc" id="move-in-desc"></div>
+    <button class="overlay-btn" id="move-in-ok-btn">やったー！</button>
+  </div>
+</div>
+
+<!-- ── まち完成 ── -->
+<div class="overlay" id="complete-overlay">
+  <div class="overlay-card">
+    <div class="overlay-emoji">🏆</div>
+    <div class="overlay-title">まちが かんせい！</div>
+    <div class="overlay-desc">ぜんぶの あきちに たてものを たてたよ！すごい！これからも タップして あそべるよ。</div>
+    <button class="overlay-btn" id="complete-ok-btn">つづける</button>
+  </div>
+</div>
+
+<!-- ── リセット確認 ── -->
+<div class="overlay" id="reset-overlay">
+  <div class="overlay-card">
+    <div class="overlay-emoji">⚠️</div>
+    <div class="overlay-title">まちを リセットする？</div>
+    <div class="overlay-desc">いままでの たてものと コインが ぜんぶ なくなって、さいしょからに なるよ。</div>
+    <button class="overlay-btn danger" id="reset-confirm-btn" style="background:linear-gradient(150deg,#ff8a8a,#e0483b); box-shadow:0 6px 0 #b8362a;">リセットする</button>
+    <button class="overlay-btn secondary" id="reset-cancel-btn">やめる</button>
+  </div>
+</div>
+
+<script src="../../assets/data/pokemon/pokemon.js"></script>
+<script>
+// ============================================================
+// ポケモンタウンを そだてよう
+// ============================================================
+// 4x4のマス目に建物を建て、住み着いたポケモンをタップしてコインを
+// 集める、シンプルなタウン育成ゲームです。進行状況はブラウザの
+// localStorageにのみ保存され、サーバーへの送信は一切行いません
+// （S-GAME既存のプライバシー方針と同じ）。
+// ポケモンの住民データは既存の共有データ（assets/data/pokemon/pokemon.js）
+// をそのまま再利用し、新しい画像・データは追加していません。
+const IMG_BASE = '../../assets/images/pokemon/';
+const SAVE_KEY = 'sgame_pokemon_town_v1';
+const GRID_SIZE = 16; // 4x4
+
+const BUILDING_TYPES = {
+  house1: { key: 'house1', emoji: '🏠', name: 'ちいさいおうち', sub: 'タップで 2コイン', cost: 10, tapReward: 2, cooldownMs: 3000, unlockAt: 0, isHouse: true },
+  park:   { key: 'park',   emoji: '🌳', name: 'こうえん',       sub: 'まちの おうち全部が +1コイン', cost: 15, tapReward: 0, cooldownMs: 0, unlockAt: 0, isHouse: false },
+  house2: { key: 'house2', emoji: '🏡', name: 'おおきいおうち', sub: 'タップで 5コイン', cost: 40, tapReward: 5, cooldownMs: 4000, unlockAt: 3, isHouse: true },
+  shop:   { key: 'shop',   emoji: '🏪', name: 'おみせ',         sub: 'タップで 10コイン', cost: 90, tapReward: 10, cooldownMs: 5000, unlockAt: 7, isHouse: true },
+};
+const BUILDING_ORDER = ['house1', 'park', 'house2', 'shop'];
+
+function getResidentPool() {
+  const pool = POKEMON_LIST.filter(p => p.region === 'kanto');
+  return pool.length > 0 ? pool : POKEMON_LIST;
+}
+
+// ============================================================
+// 状態の読み込み・保存
+// ============================================================
+function defaultState() {
+  return {
+    coins: 15,
+    grid: Array(GRID_SIZE).fill(null), // null | { typeKey, residentId? , readyAt }
+    celebrated: false,
+  };
+}
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(SAVE_KEY);
+    if (!raw) return defaultState();
+    const parsed = JSON.parse(raw);
+    if (!parsed || !Array.isArray(parsed.grid) || parsed.grid.length !== GRID_SIZE) return defaultState();
+    // 読み込み時にクールダウンはリセットする（再訪問時に待たされないように）
+    parsed.grid = parsed.grid.map(slot => slot ? { ...slot, readyAt: 0 } : null);
+    if (typeof parsed.coins !== 'number') parsed.coins = 15;
+    if (typeof parsed.celebrated !== 'boolean') parsed.celebrated = false;
+    return parsed;
+  } catch (e) {
+    return defaultState();
+  }
+}
+
+function saveState() {
+  try { localStorage.setItem(SAVE_KEY, JSON.stringify(state)); } catch (e) { /* 保存できなくてもゲームは続行可能 */ }
+}
+
+let state = loadState();
+let pendingBuildIndex = null;
+
+// ============================================================
+// 音（Web Audio API）
+// ============================================================
+const AudioCtx = window.AudioContext || window.webkitAudioContext;
+let audioCtx;
+function getAC() { if (!audioCtx) audioCtx = new AudioCtx(); return audioCtx; }
+
+function playCoinSound() {
+  const ac = getAC();
+  const o = ac.createOscillator(), g = ac.createGain();
+  o.type = 'sine'; o.frequency.value = 880;
+  o.connect(g); g.connect(ac.destination);
+  const t = ac.currentTime;
+  g.gain.setValueAtTime(0.25, t);
+  g.gain.exponentialRampToValueAtTime(0.001, t + 0.18);
+  o.start(t); o.stop(t + 0.2);
+}
+function playBuildSound() {
+  const ac = getAC();
+  [523, 659, 784].forEach((f, i) => {
+    const o = ac.createOscillator(), g = ac.createGain();
+    o.type = 'triangle'; o.frequency.value = f;
+    o.connect(g); g.connect(ac.destination);
+    const t = ac.currentTime + i * 0.09;
+    g.gain.setValueAtTime(0.26, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + 0.2);
+    o.start(t); o.stop(t + 0.22);
+  });
+}
+function playFinale() {
+  const ac = getAC();
+  [523, 659, 784, 1047, 784, 1047, 1319].forEach((f, i) => {
+    const o = ac.createOscillator(), g = ac.createGain();
+    o.type = 'sine'; o.frequency.value = f;
+    o.connect(g); g.connect(ac.destination);
+    const t = ac.currentTime + i * 0.13;
+    g.gain.setValueAtTime(0.26, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + 0.28);
+    o.start(t); o.stop(t + 0.32);
+  });
+}
+function playBuBu() {
+  const ac = getAC();
+  const o = ac.createOscillator(), g = ac.createGain();
+  o.type = 'square'; o.frequency.value = 170;
+  o.connect(g); g.connect(ac.destination);
+  const t = ac.currentTime;
+  g.gain.setValueAtTime(0.25, t);
+  g.gain.exponentialRampToValueAtTime(0.001, t + 0.2);
+  o.start(t); o.stop(t + 0.22);
+}
+
+const SPARKS = ['⭐','✨','🌟','💫','✨'];
+function launchSparkles(cx, cy) {
+  SPARKS.forEach((em, i) => {
+    const el = document.createElement('span');
+    el.className = 'sparkle-particle';
+    el.textContent = em;
+    el.style.fontSize = (1 + Math.random()) + 'rem';
+    el.style.left = cx + 'px';
+    el.style.top = cy + 'px';
+    const angle = (360 / SPARKS.length) * i + Math.random() * 20;
+    const dist = 50 + Math.random() * 70;
+    el.style.setProperty('--tx', (Math.cos(angle * Math.PI / 180) * dist) + 'px');
+    el.style.setProperty('--ty', (Math.sin(angle * Math.PI / 180) * dist - 30) + 'px');
+    el.style.setProperty('--tr', ((Math.random() - 0.5) * 400) + 'deg');
+    el.style.setProperty('--dur', (0.7 + Math.random() * 0.3) + 's');
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 1100);
+  });
+}
+
+// ============================================================
+// 計算ロジック
+// ============================================================
+function filledCount() { return state.grid.filter(s => s !== null).length; }
+function parkBonus() { return state.grid.filter(s => s && s.typeKey === 'park').length; }
+function townLevel() { return 1 + Math.floor(filledCount() / 4); }
+function effectiveReward(typeKey) {
+  const type = BUILDING_TYPES[typeKey];
+  if (!type.isHouse) return 0;
+  return type.tapReward + parkBonus();
+}
+function isUnlocked(typeKey) { return filledCount() >= BUILDING_TYPES[typeKey].unlockAt; }
+
+// ============================================================
+// 描画
+// ============================================================
+function render() {
+  document.getElementById('coin-count').textContent = state.coins;
+  document.getElementById('town-level').textContent = townLevel();
+
+  const grid = document.getElementById('town-grid');
+  grid.innerHTML = '';
+
+  state.grid.forEach((slot, i) => {
+    const cell = document.createElement('div');
+    if (!slot) {
+      cell.className = 'plot empty';
+      cell.addEventListener('click', () => openBuildMenu(i));
+    } else {
+      const type = BUILDING_TYPES[slot.typeKey];
+      cell.className = 'plot filled';
+
+      const emojiEl = document.createElement('div');
+      emojiEl.className = 'plot-building-emoji';
+      emojiEl.textContent = type.emoji;
+      cell.appendChild(emojiEl);
+
+      if (type.isHouse && slot.residentId) {
+        const pokemon = POKEMON_LIST.find(p => p.id === slot.residentId);
+        const resident = document.createElement('div');
+        resident.className = 'plot-resident';
+        if (pokemon) {
+          const img = document.createElement('img');
+          img.src = IMG_BASE + pokemon.image;
+          img.alt = pokemon.name;
+          img.onerror = () => { resident.innerHTML = '<span>🐾</span>'; };
+          resident.appendChild(img);
+        } else {
+          resident.innerHTML = '<span>🐾</span>';
+        }
+        cell.appendChild(resident);
+      }
+
+      if (type.isHouse) {
+        const remain = slot.readyAt - Date.now();
+        const overlay = document.createElement('div');
+        overlay.className = 'cooldown-overlay' + (remain > 0 ? '' : ' hidden');
+        overlay.dataset.index = i;
+        overlay.textContent = remain > 0 ? Math.ceil(remain / 1000) : '';
+        cell.appendChild(overlay);
+      }
+
+      cell.addEventListener('click', (e) => onFilledPlotClick(i, e));
+    }
+    cell.dataset.index = i;
+    grid.appendChild(cell);
+  });
+}
+
+// クールダウン表示だけを軽量に更新する（盤面全体は再描画しない）
+setInterval(() => {
+  document.querySelectorAll('.cooldown-overlay').forEach(overlay => {
+    const i = parseInt(overlay.dataset.index, 10);
+    const slot = state.grid[i];
+    if (!slot) return;
+    const remain = slot.readyAt - Date.now();
+    if (remain > 0) {
+      overlay.classList.remove('hidden');
+      overlay.textContent = Math.ceil(remain / 1000);
+    } else {
+      overlay.classList.add('hidden');
+    }
+  });
+}, 500);
+
+// ============================================================
+// 建物タップ（コイン獲得 / こうえんの説明）
+// ============================================================
+function onFilledPlotClick(i, evt) {
+  const slot = state.grid[i];
+  const type = BUILDING_TYPES[slot.typeKey];
+
+  if (!type.isHouse) {
+    document.getElementById('feedback').textContent = '🌳 こうえんは、まちの おうち・おみせの コインを +1 してくれるよ！';
+    return;
+  }
+
+  const now = Date.now();
+  if (now < slot.readyAt) {
+    document.getElementById('feedback').textContent = 'まだ じゅんびちゅう…もうすこし まってね！';
+    return;
+  }
+
+  const reward = effectiveReward(slot.typeKey);
+  state.coins += reward;
+  slot.readyAt = now + type.cooldownMs;
+  saveState();
+  playCoinSound();
+
+  const cellEl = document.querySelector(`.plot[data-index="${i}"]`);
+  if (cellEl) {
+    const rect = cellEl.getBoundingClientRect();
+    launchSparkles(rect.left + rect.width / 2, rect.top + rect.height / 2);
+    const floatEl = document.createElement('div');
+    floatEl.className = 'float-coin';
+    floatEl.textContent = '+' + reward;
+    cellEl.appendChild(floatEl);
+    setTimeout(() => floatEl.remove(), 950);
+  }
+  const coinAnim = document.getElementById('coin-anim');
+  coinAnim.classList.remove('bump'); void coinAnim.offsetWidth; coinAnim.classList.add('bump');
+
+  document.getElementById('feedback').textContent = `コインを ${reward}こ ゲット！`;
+  render();
+}
+
+// ============================================================
+// 建設メニュー
+// ============================================================
+function openBuildMenu(i) {
+  pendingBuildIndex = i;
+  const list = document.getElementById('build-list');
+  list.innerHTML = '';
+
+  BUILDING_ORDER.forEach(key => {
+    const type = BUILDING_TYPES[key];
+    const unlocked = isUnlocked(key);
+    const affordable = state.coins >= type.cost;
+    const btn = document.createElement('button');
+    btn.className = 'build-item';
+    btn.disabled = !unlocked || !affordable;
+
+    const subText = !unlocked
+      ? `🔒 たてもの${type.unlockAt}こで かいほう`
+      : type.sub;
+
+    btn.innerHTML = `
+      <span class="build-emoji">${type.emoji}</span>
+      <span class="build-info">
+        <span class="build-name">${type.name}</span><br>
+        <span class="build-sub">${subText}</span>
+      </span>
+      <span class="build-cost">💰${type.cost}</span>
+    `;
+    if (unlocked && affordable) {
+      btn.addEventListener('click', () => buildAt(i, key));
+    }
+    list.appendChild(btn);
+  });
+
+  document.getElementById('build-overlay').style.display = 'flex';
+}
+
+document.getElementById('build-cancel-btn').addEventListener('click', () => {
+  document.getElementById('build-overlay').style.display = 'none';
+  pendingBuildIndex = null;
+});
+
+function buildAt(i, typeKey) {
+  const type = BUILDING_TYPES[typeKey];
+  if (state.coins < type.cost) return;
+
+  state.coins -= type.cost;
+  const slot = { typeKey, readyAt: 0 };
+  let resident = null;
+  if (type.isHouse) {
+    const pool = getResidentPool();
+    resident = pool[Math.floor(Math.random() * pool.length)];
+    slot.residentId = resident.id;
+  }
+  state.grid[i] = slot;
+  saveState();
+  playBuildSound();
+
+  document.getElementById('build-overlay').style.display = 'none';
+  pendingBuildIndex = null;
+  document.getElementById('feedback').textContent = `${type.name}を たてたよ！`;
+  render();
+
+  if (resident) {
+    document.getElementById('move-in-emoji').textContent = '🎉';
+    document.getElementById('move-in-desc').textContent = `${resident.name}が ${type.name}に ひっこして きたよ！`;
+    document.getElementById('move-in-overlay').style.display = 'flex';
+  }
+
+  if (filledCount() === GRID_SIZE && !state.celebrated) {
+    state.celebrated = true;
+    saveState();
+    setTimeout(() => {
+      playFinale();
+      document.getElementById('complete-overlay').style.display = 'flex';
+    }, resident ? 600 : 0);
+  }
+}
+
+document.getElementById('move-in-ok-btn').addEventListener('click', () => {
+  document.getElementById('move-in-overlay').style.display = 'none';
+});
+document.getElementById('complete-ok-btn').addEventListener('click', () => {
+  document.getElementById('complete-overlay').style.display = 'none';
+});
+
+// ============================================================
+// リセット
+// ============================================================
+document.getElementById('reset-btn').addEventListener('click', () => {
+  document.getElementById('reset-overlay').style.display = 'flex';
+});
+document.getElementById('reset-cancel-btn').addEventListener('click', () => {
+  document.getElementById('reset-overlay').style.display = 'none';
+});
+document.getElementById('reset-confirm-btn').addEventListener('click', () => {
+  state = defaultState();
+  saveState();
+  document.getElementById('reset-overlay').style.display = 'none';
+  document.getElementById('feedback').textContent = 'あきちを タップして たてものを たてよう！';
+  playBuBu();
+  render();
+});
+
+render();
+</script>
+</body>
+</html>
