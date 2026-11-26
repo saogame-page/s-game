@@ -164,6 +164,7 @@ body {
 .footer-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 16px; }
 .footer-links a { color: #294c65; }
 .workshop-entry { background: #fff9e9e8; }
+body:has(#nl-badge-frame) .workshop-entry { padding-bottom: 76px; }
 
 @media (max-width: 760px) {
   body {
