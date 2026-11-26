@@ -70,7 +70,7 @@ function art(entry, form, size = "thumbnails") {
   placeholder.setAttribute("aria-hidden", "true");
   placeholder.append(element("b", "", "?"), element("span", "", "がぞうじゅんび中"));
   const key = form ? `form-${form.id}` : numberLabel(entry.id);
-  const fallback = !form && entry.id <= 251 ? `../assets/images/pokemon/${key}.png` : null;
+  const fallback = !form ? `../assets/images/pokemon/${key}.png` : null;
   const path = images[key] ? `images/${size}/${key}.webp` : fallback;
   if (!path) {
     result.append(placeholder);

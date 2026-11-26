@@ -1,0 +1,107 @@
+.morning-workshop {
+  --ink: #302d22;
+  --mint: #245846;
+  margin: 0;
+  color: var(--ink);
+  background: #fff4de;
+}
+
+.morning-workshop .workshop-room {
+  box-sizing: border-box;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: clamp(20px, 5vh, 52px);
+  max-width: none;
+  min-height: 100vh;
+  min-height: 100svh;
+  margin: 0;
+  padding: 28px 16px;
+  background: url("morning-workshop.webp") center / cover no-repeat;
+}
+
+.workshop-wall h1 {
+  position: relative;
+  margin: 0;
+  padding: .22em 1em .28em;
+  border: 2px solid #a77944;
+  border-radius: 12px;
+  background: repeating-linear-gradient(-3deg, #ae76301b 0 1px, transparent 1px 12px),
+    linear-gradient(#ffedc2, #edc78d);
+  box-shadow: inset 0 0 0 3px #fff3ce, 0 5px 0 #9b6c3a, 0 10px 24px #683d292e;
+  color: #473122;
+  font: bold clamp(1.75rem, 5vw, 3.75rem) Georgia, serif;
+}
+
+.workshop-wall h1::before,
+.workshop-wall h1::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #8f653b;
+}
+
+.workshop-wall h1::before { left: .37em; }
+.workshop-wall h1::after { right: .37em; }
+
+.workshop-bench {
+  box-sizing: border-box;
+  width: min(100%, 570px);
+  padding: clamp(22px, 4vw, 36px) clamp(16px, 4vw, 35px);
+  text-align: center;
+  border: 1px solid #d2a469;
+  border-radius: 18px 18px 12px 12px;
+  background: linear-gradient(135deg, #fff8e6, #ffedc7);
+  box-shadow: 0 7px 0 #bd8950, 0 17px 32px #7047242e;
+}
+
+.workshop-bench h2 { margin: 0; font-size: clamp(1.22rem, 4vw, 1.68rem); }
+.workshop-destinations { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+.workshop-destinations h2 { margin-bottom: .7rem; font-size: clamp(1.05rem, 2.5vw, 1.35rem); }
+
+.morning-workshop .workshop-primary {
+  min-height: 54px;
+  justify-content: center;
+  gap: .85rem;
+  padding: .65rem clamp(22px, 6vw, 38px);
+  border: 2px solid var(--mint);
+  border-radius: 12px;
+  background: var(--mint);
+  color: #fffdf4;
+  font-weight: 750;
+  text-decoration: none;
+}
+
+.morning-workshop .workshop-primary:hover { background: #193f32; }
+.morning-workshop .workshop-return {
+  min-height: 44px;
+  border-color: #d5b68c;
+  border-radius: 22px;
+  background: #fff8e8;
+  color: #4d3a28;
+  font-size: .875rem;
+  text-decoration: none;
+}
+.morning-workshop a:focus-visible { outline: 3px solid #245846; outline-offset: 4px; }
+
+@media (max-width: 640px) {
+  .morning-workshop .workshop-room {
+    align-content: start;
+    gap: 20px;
+    min-height: auto;
+    padding: 0 16px 24px;
+    background: none;
+  }
+  .workshop-wall {
+    box-sizing: border-box;
+    display: grid;
+    place-items: center;
+    width: calc(100% + 32px);
+    aspect-ratio: 16 / 9;
+    background: url("morning-workshop.webp") center / cover no-repeat;
+  }
+  .workshop-destinations { grid-template-columns: 1fr; }
+}

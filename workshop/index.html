@@ -5,11 +5,26 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Workshop | S-GAME</title>
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="morning.css">
 </head>
-<body class="workshop-page">
-  <main>
-    <h1>Workshop</h1>
-    <a href="../index.html">トップへ戻る</a>
+<body class="workshop-page morning-workshop">
+  <main class="workshop-room">
+    <header class="workshop-wall">
+      <h1>Workshop</h1>
+    </header>
+    <section class="workshop-bench" aria-labelledby="print-library-title">
+      <div class="workshop-destinations">
+        <div>
+          <h2 id="print-library-title">3Dプリントライブラリ</h2>
+          <a class="workshop-primary" href="print-library/index.html">作品を探す <span aria-hidden="true">→</span></a>
+        </div>
+        <div>
+          <h2>フィラメント購入記録</h2>
+          <a class="workshop-primary" href="filaments/index.html">購入記録を開く <span aria-hidden="true">→</span></a>
+        </div>
+      </div>
+    </section>
+    <a class="workshop-return" href="../index.html">← トップへ戻る</a>
   </main>
 </body>
 </html>
